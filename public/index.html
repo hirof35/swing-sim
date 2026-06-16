@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>ブランコ シミュレーション</title>
+    <style>
+        body { text-align: center; background: #f0f0f0; font-family: sans-serif; }
+        canvas { background: white; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+    <h1>ブランコ物理シミュレーション</h1>
+    <canvas id="canvas" width="600" height="400"></canvas>
+    <p>画面をクリックすると、ブランコに勢い（力を追加）を割当てられます。</p>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        // 原点（ブランコの支点）
+        const originX = canvas.width / 2;
+        const originY = 50;
+
+        // 物理パラメータ
+        const g = 0.5;       // シミュレーション用の簡易重力
+        const L = 200;       // ひもの長さ（ピクセル）
+        let theta = Math.PI / 3; // 初期角度（60度）
+        let omega = 0.0;     // 角速度
+        let damping = 0.995; // 空気抵抗
+
+        function update() {
+            // 物理演算
+            let alpha = -(g / L) * Math.sin(theta);
+            omega += alpha;
+            omega *= damping;
+            theta += omega;
+        }
+
+        function draw() {
+            // 画面クリア
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // ブランコの座面位置を計算 (極座標から直交座標への変換)
+            const x = originX + L * Math.sin(theta);
+            const y = originY + L * Math.cos(theta);
+
+            // 支点の描画
+            ctx.beginPath();
+            ctx.arc(originX, originY, 5, 0, Math.PI * 2);
+            ctx.fillStyle = '#333';
+            ctx.fill();
+
+            // ひもの描画
+            ctx.beginPath();
+            ctx.moveTo(originX, originY);
+            ctx.lineTo(x, y);
+            ctx.strokeStyle = '#666';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // 座面（人・重り）の描画
+            ctx.beginPath();
+            ctx.arc(x, y, 15, 0, Math.PI * 2);
+            ctx.fillStyle = '#ff4757';
+            ctx.fill();
+            ctx.strokeStyle = '#ff6b81';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+        }
+
+        function loop() {
+            update();
+            draw();
+            requestAnimationFrame(loop);
+        }
+
+        // クリックで背中を押す（加速）
+        window.addEventListener('click', () => {
+            omega += 0.05 * (theta > 0 ? -1 : 1); // 動いている方向に加速
+        });
+
+        loop();
+    </script>
+</body>
+</html>
